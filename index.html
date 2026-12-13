@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MFA LF 2 – Übungen</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--pink:#E3007B;--tuerkis:#19B8AC;--gelb:#E8A200;--bg:#0F1115;--card:#1B1F27;
+  --card2:#232833;--line:#333A47;--txt:#F2F4F8;--dim:#9AA3B2}
+html,body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:flex;justify-content:center}
+#app{width:100%;max-width:580px;padding:22px 14px calc(18px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:14px}
+header{padding:6px 4px 2px}
+h1{font-size:28px;margin:0 0 6px;line-height:1.15}
+h1 span{color:var(--pink)}
+.sub{color:var(--dim);font-size:14.5px;line-height:1.5;margin:0}
+a.kachel{display:block;text-decoration:none;color:inherit;background:var(--card);
+  border:1px solid var(--line);border-radius:18px;padding:20px;transition:border-color .15s,transform .1s}
+a.kachel:hover{border-color:var(--tuerkis)}
+a.kachel:active{transform:scale(.99)}
+.kopf{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.punkt{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
+.p1{background:var(--gelb)} .p2{background:var(--tuerkis)}
+.titel{font-size:21px;font-weight:800}
+.text{color:var(--dim);font-size:14.5px;line-height:1.55;margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:11.5px;font-weight:700;background:var(--card2);border:1px solid var(--line);
+  border-radius:99px;padding:4px 10px;color:var(--dim)}
+.los{margin-top:12px;display:inline-block;font-weight:700;color:var(--tuerkis);font-size:15px}
+.foot{text-align:center;font-size:11.5px;color:#5C6575;padding:8px 0 4px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>MFA <span>LF 2</span> – Übungen</h1>
+    <p class="sub">Rechtsgeschäfte: Nichtigkeit, Anfechtbarkeit, Formvorschriften. Wähle eine Übung.</p>
+  </header>
+
+  <a class="kachel" href="MFA-index.html">
+    <div class="kopf"><span class="punkt p1"></span><span class="titel">Das Wettbüro</span></div>
+    <p class="text">Nichtig, anfechtbar oder wirksam? Ihr spielt gegeneinander an einem Gerät: Fall lesen,
+    verdeckt Münzen setzen, tippen. Wer richtig liegt, verdoppelt den Einsatz.</p>
+    <div class="meta">
+      <span class="pill">2–8 Spieler</span>
+      <span class="pill">10 Fälle</span>
+      <span class="pill">ca. 15 Min</span>
+    </div>
+    <span class="los">Spiel starten →</span>
+  </a>
+
+  <a class="kachel" href="MFA-lernkarten.html">
+    <div class="kopf"><span class="punkt p2"></span><span class="titel">Lernkarten</span></div>
+    <p class="text">32 Fachbegriffe der Reihe zum Einzelüben. Begriff lesen, Antwort im Kopf formulieren,
+    umdrehen, ehrlich bewerten. Eine Karte sitzt erst, wenn du sie dreimal konntest.</p>
+    <div class="meta">
+      <span class="pill">Einzelarbeit</span>
+      <span class="pill">32 Karten</span>
+      <span class="pill">5 Themen</span>
+    </div>
+    <span class="los">Lernen starten →</span>
+  </a>
+
+  <div class="foot">
+    MFA · Lernfeld 2 · Rechtsgeschäfte<br>
+    Mit KI erstellt, von der Lehrkraft geprüft
+  </div>
+</div>
+</body>
+</html>
