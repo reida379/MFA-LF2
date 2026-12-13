@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lernkarten – Rechtsgeschäfte MFA LF 2</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --pink:#E3007B; --tuerkis:#19B8AC; --gruen:#2E9E5B; --rot:#D93025; --gelb:#E8A200;
+  --bg:#0F1115; --card:#1B1F27; --card2:#232833; --line:#333A47;
+  --txt:#F2F4F8; --dim:#9AA3B2;
+}
+html,body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:flex;justify-content:center}
+#app{width:100%;max-width:560px;padding:14px 14px calc(16px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px}
+.topbar b{font-size:15px}
+.faecher{display:flex;gap:6px;font-size:12px;color:var(--dim)}
+.faecher span{background:var(--card2);border-radius:8px;padding:3px 8px}
+.faecher span.f3{color:var(--gruen)}
+.bar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--tuerkis);transition:width .3s}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+h1{font-size:26px;margin:0 0 6px;line-height:1.15}
+h1 span{color:var(--pink)}
+h2{font-size:17px;margin:0 0 10px}
+p{margin:0 0 10px;line-height:1.5;font-size:15px}
+.dim{color:var(--dim);font-size:13.5px;line-height:1.55}
+
+.flip{perspective:1400px;min-height:270px;cursor:pointer}
+.inner{position:relative;width:100%;min-height:270px;transition:transform .5s;transform-style:preserve-3d}
+.flip.um .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;border:1px solid var(--line);background:var(--card);
+  padding:22px;display:flex;flex-direction:column;justify-content:center;gap:10px;overflow:auto}
+.face.back{transform:rotateY(180deg);background:var(--card2);border-color:var(--tuerkis)}
+.kat{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--tuerkis)}
+.begriff{font-size:25px;font-weight:800;line-height:1.2}
+.antwort{font-size:16px;line-height:1.55}
+.para{font-size:13px;color:var(--gelb);font-weight:700}
+.tippzeile{text-align:center;font-size:12.5px;color:var(--dim)}
+
+.btn{width:100%;padding:16px;border:0;border-radius:14px;font-size:16px;font-weight:700;
+  font-family:inherit;cursor:pointer;background:var(--tuerkis);color:#06231f}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim);font-size:14px;padding:12px}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn.ja{background:var(--gruen);color:#04240f}
+.btn.nein{background:var(--rot);color:#2a0603}
+
+.filter{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);
+  color:var(--txt);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+.chip.sel{background:var(--tuerkis);border-color:var(--tuerkis);color:#06231f}
+
+.hinweis{background:var(--card2);border-left:3px solid var(--pink);padding:12px 14px;
+  border-radius:0 10px 10px 0;font-size:14px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-size:12px}
+td.r{text-align:right;white-space:nowrap;font-weight:700}
+.gross{font-size:44px;font-weight:800;color:var(--gruen);text-align:center;margin:6px 0 2px}
+.mitte{text-align:center}
+.foot{text-align:center;font-size:11.5px;color:#5C6575;padding:4px 0 10px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   KARTEN – Fachbegriffe der Reihe „Rechtsgeschäfte" (MFA LF 2).
+   kat: Kategorie (erscheint als Filter)
+   v: Vorderseite (Begriff/Frage) · r: Rückseite · p: Paragraf (optional)
+   ============================================================ */
+const KARTEN = [
+  // --- Grundlagen ---
+  {kat:"Grundlagen", v:"Willenserklärung", r:"Eine Äußerung, mit der jemand bewusst eine Rechtsfolge herbeiführen will. Ohne Rechtsbindungswillen liegt keine vor."},
+  {kat:"Grundlagen", v:"Welche vier Formen der Willenserklärung gibt es?", r:"Mündlich, schriftlich, schlüssiges Handeln (konkludent) und Schweigen (nur ausnahmsweise)."},
+  {kat:"Grundlagen", v:"Konkludentes Handeln", r:"Der Wille wird nicht ausgesprochen, sondern durch das Verhalten erkennbar – etwa wenn die Patientin ihre eGK wortlos auf den Tresen legt."},
+  {kat:"Grundlagen", v:"Wann gilt Schweigen als Willenserklärung?", r:"Nur ausnahmsweise: wenn die Parteien es vorher vereinbart haben oder das Gesetz es anordnet. Sonst bedeutet Schweigen rechtlich nichts."},
+  {kat:"Grundlagen", v:"Was braucht es, damit ein Vertrag zustande kommt?", r:"Zwei übereinstimmende Willenserklärungen – Antrag und Annahme."},
+
+  // --- Fähigkeiten ---
+  {kat:"Fähigkeiten", v:"Rechtsfähigkeit", r:"Die Fähigkeit, Träger von Rechten und Pflichten zu sein. Jeder Mensch hat sie ab der Geburt bis zum Tod.", p:"§ 1 BGB"},
+  {kat:"Fähigkeiten", v:"Geschäftsfähigkeit", r:"Die Fähigkeit, wirksam Verträge zu schließen. Sie wird mit dem Alter erworben: geschäftsunfähig unter 7, beschränkt geschäftsfähig 7 bis unter 18, voll geschäftsfähig ab 18.", p:"§§ 104 ff. BGB"},
+  {kat:"Fähigkeiten", v:"Deliktsfähigkeit – was regelt sie, welche Altersgrenzen?", r:"Zivilrechtlich: Wer muss einen Schaden ersetzen? Nicht deliktsfähig unter 7 Jahren (im Straßenverkehr unter 10), beschränkt 7 bis unter 18, voll ab 18.", p:"§ 828 BGB"},
+  {kat:"Fähigkeiten", v:"Schuldfähigkeit – was regelt sie, welche Altersgrenzen?", r:"Strafrechtlich: Wer wird für eine Tat bestraft? Nicht schuldfähig unter 14 Jahren, bedingt schuldfähig 14 bis unter 21, voll schuldfähig ab 21."},
+  {kat:"Fähigkeiten", v:"Haften Eltern immer für ihre Kinder?", r:"Nein. Eltern haften nur, wenn sie ihre Aufsichtspflicht verletzt haben. Das Kind selbst haftet, soweit es deliktsfähig ist.", p:"§ 832 BGB"},
+  {kat:"Fähigkeiten", v:"Taschengeldparagraf", r:"Ein Minderjähriger ab 7 Jahren schließt einen wirksamen Vertrag, wenn er ihn mit Mitteln bezahlt, die ihm zur freien Verfügung überlassen wurden.", p:"§ 110 BGB"},
+  {kat:"Fähigkeiten", v:"Schwebend unwirksam", r:"Ein Minderjähriger hat ohne Zustimmung gehandelt. Der Vertrag ist weder gültig noch endgültig unwirksam, bis die Eltern genehmigen oder ablehnen.", p:"§ 108 BGB"},
+
+  // --- Formvorschriften ---
+  {kat:"Form", v:"Formfreiheit", r:"Der Grundsatz: Verträge können formlos geschlossen werden. Nur für wichtige Erklärungen schreibt das Gesetz eine Form vor."},
+  {kat:"Form", v:"Schriftform", r:"Der Vertrag muss ausgestellt und handschriftlich unterschrieben werden. Nötig bei Ausbildungs-, Arbeits-, Miet- und Ratenkaufverträgen sowie beim Testament."},
+  {kat:"Form", v:"Öffentliche Beglaubigung", r:"Der Notar bestätigt nur, dass die Unterschrift echt ist – den Inhalt prüft er nicht. Nötig z. B. bei Anträgen auf Eintrag ins Handels-, Vereins- oder Grundbuch."},
+  {kat:"Form", v:"Öffentliche Beurkundung", r:"Der Notar prüft Inhalt und Willen der Beteiligten, belehrt sie und errichtet die Urkunde. Nötig bei Grundstücksgeschäften, Erbverträgen, Eheverträgen und Adoptionen."},
+  {kat:"Form", v:"Was prüft der Notar bei Beglaubigung, was bei Beurkundung?", r:"Bei der Beglaubigung prüft er, WER unterschreibt. Bei der Beurkundung prüft er, WAS unterschrieben wird."},
+
+  // --- Nichtigkeit ---
+  {kat:"Nichtigkeit", v:"Nichtig – was heißt das?", r:"Von Anfang an ungültig, ganz ohne Zutun. Der Vertrag hat keine Rechtsfolgen, es ist, als wäre er nie geschlossen worden."},
+  {kat:"Nichtigkeit", v:"Sittenwidrigkeit und Wucher", r:"Das Geschäft verstößt gegen die guten Sitten, etwa durch ein auffälliges Missverhältnis von Leistung und Gegenleistung bei Ausnutzen einer Zwangslage. Folge: nichtig.", p:"§ 138 BGB"},
+  {kat:"Nichtigkeit", v:"Formverstoß", r:"Die gesetzlich vorgeschriebene Form wurde nicht eingehalten, z. B. Grundstückskauf ohne Notar. Folge: nichtig.", p:"§ 125 BGB"},
+  {kat:"Nichtigkeit", v:"Verstoß gegen ein gesetzliches Verbot", r:"Der Inhalt des Geschäfts ist verboten, etwa die Absprache über Abrechnungsbetrug. Folge: nichtig.", p:"§ 134 BGB"},
+  {kat:"Nichtigkeit", v:"Scherzgeschäft", r:"Eine erkennbar nicht ernst gemeinte Erklärung, abgegeben in der Erwartung, dass der Scherz durchschaut wird. Folge: nichtig.", p:"§ 118 BGB"},
+  {kat:"Nichtigkeit", v:"Scheingeschäft", r:"Beide Seiten sind sich einig, dass die Erklärung nur zum Schein abgegeben wird – etwa ein zu niedriger Kaufpreis im Vertrag, um Steuern zu sparen. Folge: nichtig.", p:"§ 117 BGB"},
+  {kat:"Nichtigkeit", v:"Nichtigkeit wegen Geistesstörung", r:"Die Erklärung wurde in einem Zustand abgegeben, der die freie Willensbildung ausschließt – dauerhaft oder vorübergehend. Folge: nichtig.", p:"§ 105 BGB"},
+
+  // --- Anfechtbarkeit ---
+  {kat:"Anfechtbarkeit", v:"Anfechtbar – was heißt das?", r:"Der Vertrag ist zunächst gültig. Er wird erst ungültig, wenn fristgerecht und mit Grund angefochten wird – dann rückwirkend."},
+  {kat:"Anfechtbarkeit", v:"Erklärungsirrtum", r:"Jemand erklärt etwas anderes, als er wollte: versprochen, verschrieben, vertippt. Anfechtung unverzüglich nach Entdecken.", p:"§ 119 Abs. 1 BGB"},
+  {kat:"Anfechtbarkeit", v:"Eigenschaftsirrtum", r:"Irrtum über eine wesentliche Eigenschaft der Person oder der Sache, etwa über eine behauptete Qualifikation. Anfechtung unverzüglich nach Entdecken.", p:"§ 119 Abs. 2 BGB"},
+  {kat:"Anfechtbarkeit", v:"Übermittlungsirrtum", r:"Die Erklärung wird auf dem Weg verfälscht, etwa durch einen Boten oder ein Missverständnis am Telefon. Anfechtung unverzüglich nach Entdecken.", p:"§ 120 BGB"},
+  {kat:"Anfechtbarkeit", v:"Widerrechtliche Drohung", r:"Die Erklärung kam nur durch Druck zustande, etwa die erzwungene Unterschrift unter einen Aufhebungsvertrag. Anfechtung binnen eines Jahres ab Ende der Drohung.", p:"§ 123 BGB"},
+  {kat:"Anfechtbarkeit", v:"Arglistige Täuschung", r:"Jemand macht bewusst falsche Angaben oder verschweigt Wesentliches, um den Vertrag zu erreichen. Anfechtung binnen eines Jahres ab Entdeckung.", p:"§ 123 BGB"},
+  {kat:"Anfechtbarkeit", v:"Welche Anfechtungsfristen gibt es?", r:"Bei Irrtümern: unverzüglich nach Entdecken. Bei Drohung und arglistiger Täuschung: ein Jahr.", p:"§§ 121, 124 BGB"},
+  {kat:"Anfechtbarkeit", v:"Motivirrtum – ist der anfechtbar?", r:"Nein. Wer sich nur über den Preis oder seine Beweggründe geirrt hat, hat genau das erklärt, was er wollte. Der Vertrag bleibt wirksam."}
+];
+
+const KEY = "lernkarten_mfa_lf2_v1";
+const KATS = [...new Set(KARTEN.map(k => k.kat))];
+
+let S = null;
+
+function neu(filter){
+  const idx = KARTEN.map((k,i)=>i).filter(i => filter === "alle" || KARTEN[i].kat === filter);
+  return { filter:filter, fach:Object.fromEntries(idx.map(i=>[i,1])),
+           stapel:misch(idx), akt:null, um:false, runde:1, erledigt:0, gesamt:idx.length };
+}
+function misch(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function speichern(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function laden(){ try{ const r=localStorage.getItem(KEY); if(!r) return null; const o=JSON.parse(r);
+  return (o && o.fach && Array.isArray(o.stapel)) ? o : null; }catch(e){ return null; } }
+function loeschen(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const el = document.getElementById("app");
+
+function start(){
+  const alt = laden();
+  el.innerHTML = `
+    <div class="card">
+      <h1>Lern<span>karten</span></h1>
+      <p class="dim">Fachbegriffe aus der Reihe Rechtsgeschäfte. Karte lesen, Antwort im Kopf formulieren, umdrehen, ehrlich bewerten.</p>
+    </div>
+    <div class="card">
+      <h2>Welche Begriffe?</h2>
+      <div class="filter" id="f">
+        <button class="chip sel" data-k="alle">Alle (${KARTEN.length})</button>
+        ${KATS.map(k=>`<button class="chip" data-k="${esc(k)}">${esc(k)} (${KARTEN.filter(x=>x.kat===k).length})</button>`).join("")}
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn" id="go">Lernen starten</button>
+      ${alt ? `<div style="height:8px"></div><button class="btn ghost" id="weiter">Gespeicherte Sitzung fortsetzen (${alt.erledigt}/${alt.gesamt} sitzen)</button>` : ``}
+    </div>
+    <div class="card">
+      <h2>Wie es funktioniert</h2>
+      <p class="dim">Jede Karte startet in Fach 1. Sitzt sie, rückt sie ein Fach weiter. Sitzt sie nicht, geht sie zurück auf Fach 1. Fertig bist du, wenn alle Karten in Fach 3 liegen – dann hast du jeden Begriff dreimal hintereinander gekonnt.</p>
+      <div class="hinweis">Erst antworten, dann umdrehen. Wer sofort umdreht, erkennt die Antwort nur wieder – und kann sie in der Arbeit trotzdem nicht aufschreiben.</div>
+    </div>
+    <div class="foot">${KARTEN.length} Karten · MFA LF 2 · Rechtsgeschäfte</div>`;
+
+  let sel = "alle";
+  el.querySelectorAll("#f .chip").forEach(b => b.onclick = () => {
+    sel = b.dataset.k;
+    el.querySelectorAll("#f .chip").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel");
+  });
+  document.getElementById("go").onclick = () => { S = neu(sel); naechste(); speichern(); render(); };
+  const w = document.getElementById("weiter");
+  if(w) w.onclick = () => { S = alt; if(S.akt===null) naechste(); render(); };
+}
+
+function naechste(){
+  if(S.stapel.length === 0){
+    const offen = Object.keys(S.fach).filter(i => S.fach[i] < 3).map(Number);
+    if(offen.length === 0){ S.akt = null; return; }
+    S.stapel = misch(offen); S.runde++;
+  }
+  S.akt = S.stapel.shift(); S.um = false;
+}
+
+function lernen(){
+  const k = KARTEN[S.akt];
+  const f = S.fach[S.akt];
+  const inFach = n => Object.values(S.fach).filter(x=>x===n).length;
+  S.erledigt = inFach(3);
+  const pct = (S.erledigt / S.gesamt) * 100;
+
+  el.innerHTML = `
+    <div class="topbar">
+      <div><b>Runde ${S.runde}</b><br><span class="dim">${S.erledigt} von ${S.gesamt} sitzen</span></div>
+      <div class="faecher">
+        <span>1: ${inFach(1)}</span><span>2: ${inFach(2)}</span><span class="f3">3: ${inFach(3)}</span>
+      </div>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="flip ${S.um?"um":""}" id="flip">
+      <div class="inner">
+        <div class="face">
+          <div class="kat">${esc(k.kat)} · Fach ${f}</div>
+          <div class="begriff">${esc(k.v)}</div>
+        </div>
+        <div class="face back">
+          <div class="kat">Antwort</div>
+          <div class="antwort">${esc(k.r)}</div>
+          ${k.p ? `<div class="para">${esc(k.p)}</div>` : ``}
+        </div>
+      </div>
+    </div>
+    ${S.um ? `
+      <div class="zwei">
+        <button class="btn nein" id="no">Wusste ich nicht</button>
+        <button class="btn ja" id="yes">Saß</button>
+      </div>` : `
+      <button class="btn" id="dreh">Antwort zeigen</button>
+      <div class="tippzeile">Erst selbst formulieren – laut oder im Kopf.</div>`}
+    <button class="btn ghost" id="stop">Sitzung beenden</button>`;
+
+  const flip = document.getElementById("flip");
+  const dreh = () => { S.um = true; speichern(); render(); };
+  if(!S.um){ flip.onclick = dreh; document.getElementById("dreh").onclick = dreh; }
+  else {
+    document.getElementById("yes").onclick = () => bewerten(true);
+    document.getElementById("no").onclick  = () => bewerten(false);
+  }
+  document.getElementById("stop").onclick = () => { S.akt = null; S.stapel = []; speichern(); render(); };
+}
+
+function bewerten(ok){
+  S.fach[S.akt] = ok ? Math.min(3, S.fach[S.akt] + 1) : 1;
+  naechste(); speichern(); render();
+}
+
+function fertig(){
+  const inFach = n => Object.values(S.fach).filter(x=>x===n).length;
+  const d = inFach(3), g = S.gesamt;
+  const offen = Object.keys(S.fach).filter(i=>S.fach[i]<3).map(Number);
+
+  el.innerHTML = `
+    <div class="card mitte">
+      <div class="gross">${d} / ${g}</div>
+      <div class="dim">Karten sitzen sicher</div>
+    </div>
+    ${offen.length ? `
+      <div class="card">
+        <h2>Diese Begriffe noch üben</h2>
+        <table>
+          ${offen.map(i=>`<tr><td>${esc(KARTEN[i].v)}</td><td class="r dim">Fach ${S.fach[i]}</td></tr>`).join("")}
+        </table>
+      </div>
+      <button class="btn" id="weiter2">Mit diesen Karten weitermachen</button>`
+    : `<div class="card"><h2>Alle Karten sitzen</h2><p class="dim">Jeden Begriff dreimal hintereinander gekonnt. Gute Grundlage für die Arbeit.</p></div>`}
+    <button class="btn ghost" id="neu">Neue Sitzung</button>
+    <button class="btn ghost" id="reset">Fortschritt löschen</button>
+    <div class="foot">MFA LF 2 · Rechtsgeschäfte<br>Mit KI erstellt, von der Lehrkraft geprüft</div>`;
+
+  const w = document.getElementById("weiter2");
+  if(w) w.onclick = () => { S.stapel = misch(offen); S.runde++; naechste(); speichern(); render(); };
+  document.getElementById("neu").onclick = () => { loeschen(); S = null; render(); };
+  document.getElementById("reset").onclick = () => { loeschen(); S = null; render(); };
+}
+
+function render(){
+  window.scrollTo(0,0);
+  if(!S){ start(); return; }
+  if(S.akt === null || S.akt === undefined){ fertig(); return; }
+  lernen();
+}
+
+render();
+</script>
+</body>
+</html>
