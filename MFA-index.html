@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Das Wettbüro – Nichtig, anfechtbar oder wirksam?</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --pink:#E3007B; --tuerkis:#19B8AC; --gruen:#2E9E5B; --rot:#D93025; --gelb:#E8A200;
+  --bg:#0F1115; --card:#1B1F27; --card2:#232833; --line:#333A47;
+  --txt:#F2F4F8; --dim:#9AA3B2;
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:flex;justify-content:center}
+#app{width:100%;max-width:580px;padding:14px 14px calc(16px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+h1{font-size:27px;margin:0 0 6px;line-height:1.15}
+h1 span{color:var(--pink)}
+h2{font-size:18px;margin:0 0 10px}
+p{margin:0 0 10px;line-height:1.5;font-size:15px}
+.dim{color:var(--dim);font-size:13.5px;line-height:1.55}
+label{display:block;font-size:13px;color:var(--dim);margin:0 0 8px;font-weight:600}
+
+.runde{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-size:13px;color:var(--dim)}
+.runde b{color:var(--txt);font-size:15px}
+.bar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--tuerkis);transition:width .3s}
+
+input[type=text]{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);color:var(--txt);font-size:16px;font-family:inherit}
+input[type=text]:focus{outline:2px solid var(--tuerkis);outline-offset:1px}
+
+.btn{width:100%;padding:16px;border:0;border-radius:14px;font-size:16px;font-weight:700;
+  font-family:inherit;cursor:pointer;background:var(--tuerkis);color:#06231f}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim);font-size:14px;padding:12px}
+.btn.pink{background:var(--pink);color:#fff}
+
+.spieler{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;
+  background:var(--card2);border:1px solid var(--line);margin-bottom:8px}
+.spieler .nm{flex:1;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spieler .x{background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer;padding:0 6px;font-family:inherit}
+.pill{font-size:11px;font-weight:700;background:var(--card);border:1px solid var(--line);
+  border-radius:99px;padding:3px 9px;color:var(--dim);white-space:nowrap}
+
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tuerkis);margin-bottom:8px}
+.fall{font-size:17px;line-height:1.5;margin:0}
+.fallklein{font-size:14px;line-height:1.5;color:var(--dim);margin:0}
+
+.einsaetze{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{padding:14px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);
+  color:var(--txt);font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+.chip[disabled]{opacity:.3;cursor:not-allowed}
+.chip.sel{background:var(--gelb);border-color:var(--gelb);color:#231700}
+
+.tipps{display:flex;flex-direction:column;gap:8px}
+.tipp{padding:15px;border-radius:14px;border:2px solid var(--line);background:var(--card2);
+  color:var(--txt);font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;
+  display:flex;align-items:center;gap:12px;text-align:left}
+.tipp .dot{width:15px;height:15px;border-radius:50%;flex:0 0 auto}
+.tipp[data-k=nichtig] .dot{background:var(--rot)}
+.tipp[data-k=anfechtbar] .dot{background:var(--gelb)}
+.tipp[data-k=wirksam] .dot{background:var(--gruen)}
+.tipp[disabled]{opacity:.45}
+.tipp.sel{border-color:var(--tuerkis);background:#17333a}
+.tipp.rahmenRot{border-color:var(--rot)}
+.tipp.rahmenGelb{border-color:var(--gelb)}
+.tipp.rahmenGruen{border-color:var(--gruen)}
+
+.uebergabe{text-align:center;padding:34px 18px}
+.uebergabe .wer{font-size:30px;font-weight:800;margin:10px 0 4px;color:var(--pink)}
+.uebergabe .muenzen{font-size:15px;color:var(--gelb);font-weight:700}
+
+.aufl{border-radius:18px;padding:18px;border:1px solid var(--line);background:var(--card)}
+.loesung{font-size:15px;line-height:1.55;margin:10px 0 8px}
+.para{font-size:13px;color:var(--dim)}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--dim);font-size:12px;font-weight:600}
+td.r{text-align:right;white-space:nowrap;font-weight:700}
+.ja{color:var(--gruen)} .nein{color:var(--rot)}
+.tip{font-size:12px;color:var(--dim);display:block}
+.krone{color:var(--gelb)}
+
+.gross{font-size:44px;font-weight:800;color:var(--gelb);text-align:center;margin:6px 0 2px}
+.mitte{text-align:center}
+.hinweis{background:var(--card2);border-left:3px solid var(--pink);padding:12px 14px;
+  border-radius:0 10px 10px 0;font-size:14px;line-height:1.5}
+.foot{text-align:center;font-size:11.5px;color:#5C6575;padding:4px 0 10px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   FÄLLE – hier ändern, löschen oder ergänzen.
+   loesung: "nichtig" | "anfechtbar" | "wirksam"
+   ============================================================ */
+const FAELLE = [
+  { t:"Dr. Anton und eine MFA vereinbaren schriftlich, die Kontaktdaten und Diagnosen aller Diabetespatienten gegen Bezahlung an ein Pharmaunternehmen weiterzugeben.",
+    loesung:"nichtig", art:"Verstoß gegen ein gesetzliches Verbot",
+    warum:"Die Abrede verstößt gegen die Schweigepflicht und den Datenschutz. Ein Vertrag, der zu etwas Verbotenem verpflichtet, ist von Anfang an ungültig.",
+    para:"§ 134 BGB" },
+
+  { t:"Die MFA bestellt im Onlineshop 1.000 statt 100 Kanülen, weil sie sich vertippt hat.",
+    loesung:"anfechtbar", art:"Erklärungsirrtum",
+    warum:"Sie wollte etwas anderes erklären, als sie tatsächlich erklärt hat. Der Vertrag gilt zunächst – sie muss unverzüglich anfechten.",
+    para:"§ 119 Abs. 1 BGB" },
+
+  { t:"Eine 88-jährige, sichtlich verwirrte Patientin kauft von einem Vertreter ein „Gesundheitsgerät“ für 4.000 €. Es ist 150 € wert. Der Vertreter erkennt ihre Lage und nutzt sie aus.",
+    loesung:"nichtig", art:"Sittenwidrigkeit (Wucher)",
+    warum:"Auffälliges Missverhältnis von Leistung und Gegenleistung plus bewusstes Ausnutzen einer Schwäche. Solche Verträge sind von Anfang an ungültig.",
+    para:"§ 138 BGB" },
+
+  { t:"Die MFA kauft für die Praxis ein Blutdruckmessgerät für 450 €. Zwei Tage später sieht sie, dass es im Nachbarort 200 € günstiger gewesen wäre.",
+    loesung:"wirksam", art:"bloßer Motivirrtum – kein Anfechtungsgrund",
+    warum:"Sie hat genau das bestellt, was sie bestellen wollte. Sich über den Preis zu ärgern ist kein Irrtum über die Erklärung. Ein schlechtes Geschäft bleibt gültig.",
+    para:"kein Fall von § 119 BGB" },
+
+  { t:"Der Praxisinhaber sagt zu einer MFA: „Unterschreib den Aufhebungsvertrag – sonst sorge ich dafür, dass du nie wieder in diesem Bereich arbeitest.“ Aus Angst unterschreibt sie.",
+    loesung:"anfechtbar", art:"widerrechtliche Drohung",
+    warum:"Die Unterschrift kam nur durch Druck zustande. Sie kann binnen eines Jahres ab Ende der Zwangslage anfechten.",
+    para:"§ 123 BGB" },
+
+  { t:"Ein Bewerber behauptet im Vorstellungsgespräch, er habe eine abgeschlossene MFA-Ausbildung. Die Praxis stellt ihn deshalb ein. Später stellt sich heraus, dass das gelogen war.",
+    loesung:"anfechtbar", art:"arglistige Täuschung",
+    warum:"Er hat bewusst falsche Angaben gemacht, um den Vertrag zu erreichen. Anfechtung binnen eines Jahres ab Entdeckung.",
+    para:"§ 123 BGB" },
+
+  { t:"Im Pausenraum ruft ein Arzt lachend: „Ich verkaufe dir die ganze Praxis für 20 €!“ Alle lachen, niemand meint es ernst.",
+    loesung:"nichtig", art:"Scherzgeschäft",
+    warum:"Die Erklärung war erkennbar nicht ernst gemeint. Sie ist von Anfang an ohne Wirkung – es muss niemand etwas unternehmen.",
+    para:"§ 118 BGB" },
+
+  { t:"Die MFA sagt am Telefon: „Bitte 50 Impfdosen.“ Der Lieferant versteht „150 Impfdosen“ und liefert entsprechend.",
+    loesung:"anfechtbar", art:"Übermittlungsirrtum",
+    warum:"Die Erklärung wurde auf dem Weg verfälscht. Der Vertrag gilt zunächst mit dem falschen Inhalt und muss unverzüglich angefochten werden.",
+    para:"§ 120 BGB" },
+
+  { t:"Die Praxis bestellt telefonisch beim Großhandel 20 Kittel. Es wird nichts schriftlich festgehalten. Der Großhandel bestätigt mündlich.",
+    loesung:"wirksam", art:"Formfreiheit",
+    warum:"Für den Kaufvertrag ist keine Form vorgeschrieben. Mündlich geschlossen ist er genauso gültig wie schriftlich – schriftlich ist nur leichter zu beweisen.",
+    para:"Grundsatz der Formfreiheit" },
+
+  { t:"Dr. Sommer verkauft das Praxisgebäude an Frau Neumann. Beide unterschreiben nur einen handschriftlichen Vertrag. Ein Notar ist nicht beteiligt.",
+    loesung:"nichtig", art:"Formverstoß – notarielle Beurkundung fehlt",
+    warum:"Grundstücksgeschäfte müssen notariell beurkundet werden. Fehlt die Form, ist der Vertrag von Anfang an ungültig.",
+    para:"§§ 311b, 125 BGB" }
+];
+
+const EINSAETZE = [10, 20, 30, 50];
+const START = 100;
+const MAXSPIELER = 8;
+const STARTHILFE = 20;   // einmalig, wenn jemand zum ersten Mal auf 0 fällt
+const NULLRUNDE  = 10;   // Gewinn, wenn jemand ohne Münzen richtig tippt
+const KEY = "wettbuero_mfa_hotseat_v1";
+
+const LABEL = { nichtig:"Nichtig", anfechtbar:"Anfechtbar", wirksam:"Wirksam" };
+const SUB = { nichtig:"von Anfang an ungültig", anfechtbar:"gilt – bis angefochten wird", wirksam:"alles in Ordnung" };
+
+/* State:
+   phase: "fall" | "uebergabe" | "setzen" | "aufloesung"
+   spieler: [{name, muenzen, bonus, treffer, log:[{nr,tipp,einsatz,ok}]}]
+   wetten: { spielerIndex: {einsatz, tipp} }  – nur für die laufende Runde
+*/
+let S = null;
+
+function neuesSpiel(namen){
+  return {
+    spieler: namen.map(n => ({ name:n, muenzen:START, bonus:false, starthilfe:false, treffer:0, log:[] })),
+    i: 0, phase: "fall", dran: 0, wetten: {},
+    einsatz: null, tipp: null
+  };
+}
+function speichern(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function laden(){
+  try{
+    const r = localStorage.getItem(KEY); if(!r) return null;
+    const o = JSON.parse(r);
+    return (o && Array.isArray(o.spieler) && o.spieler.length) ? o : null;
+  }catch(e){ return null; }
+}
+function loeschen(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const el = document.getElementById("app");
+
+/* ---------------- Setup ---------------- */
+
+let setupNamen = [];
+
+function setup(){
+  const alt = laden();
+  el.innerHTML = `
+    <div class="card">
+      <h1>Das <span>Wettbüro</span></h1>
+      <p class="dim">Nichtig, anfechtbar oder wirksam? Ihr spielt gegeneinander auf einem Gerät. Jede Runde setzt jeder verdeckt seine Münzen – wer richtig liegt, verdoppelt.</p>
+    </div>
+
+    <div class="card">
+      <h2>Wer spielt mit?</h2>
+      <div id="liste">
+        ${setupNamen.map((n,i)=>`
+          <div class="spieler">
+            <span class="nm">${esc(n)}</span>
+            <span class="pill">${START} Münzen</span>
+            <button class="x" data-i="${i}" aria-label="entfernen">&times;</button>
+          </div>`).join("") || `<p class="dim" style="margin:0 0 10px">Noch niemand eingetragen – mindestens zwei Spieler.</p>`}
+      </div>
+      ${setupNamen.length < MAXSPIELER ? `
+        <div style="height:6px"></div>
+        <input type="text" id="nm" maxlength="18" placeholder="Name eingeben" autocomplete="off">
+        <div style="height:8px"></div>
+        <button class="btn ghost" id="add">Spieler hinzufügen</button>` : `<p class="dim">Mehr als ${MAXSPIELER} Spieler werden unübersichtlich.</p>`}
+      <div style="height:12px"></div>
+      <button class="btn" id="go" ${setupNamen.length < 2 ? "disabled" : ""}>
+        ${setupNamen.length < 2 ? "Mindestens 2 Spieler" : `Spiel starten (${setupNamen.length} Spieler)`}
+      </button>
+      ${alt ? `<div style="height:8px"></div>
+        <button class="btn ghost" id="weiter">Laufendes Spiel fortsetzen (Fall ${Math.min(alt.i+1, FAELLE.length)})</button>` : ``}
+    </div>
+
+    <div class="card">
+      <h2>So läuft eine Runde</h2>
+      <p class="dim">
+        1. Der Fall wird gezeigt – alle lesen mit.<br>
+        2. Das Gerät geht reihum. Jeder setzt verdeckt Münzen und tippt.<br>
+        3. Danach die Auflösung: Wer richtig lag, gewinnt seinen Einsatz, wer falsch lag, verliert ihn.
+      </p>
+      <div class="hinweis">Nicht jeder Fall hat einen Fehler. Manche Verträge sind schlicht wirksam – wer das übersieht, zahlt drauf.</div>
+    </div>
+    <div class="foot">${FAELLE.length} Fälle · MFA LF 2 · Nichtigkeit und Anfechtbarkeit</div>`;
+
+  const inp = document.getElementById("nm");
+  const add = () => {
+    if(!inp) return;
+    const n = (inp.value||"").trim();
+    if(!n) return;
+    setupNamen.push(n.slice(0,18)); render();
+  };
+  if(document.getElementById("add")) document.getElementById("add").onclick = add;
+  if(inp){ inp.focus(); inp.addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); add(); } }); }
+  el.querySelectorAll(".x").forEach(b => b.onclick = () => { setupNamen.splice(+b.dataset.i,1); render(); });
+  document.getElementById("go").onclick = () => {
+    if(setupNamen.length < 2) return;
+    S = neuesSpiel(setupNamen); speichern(); render();
+  };
+  const w = document.getElementById("weiter");
+  if(w) w.onclick = () => { S = alt; render(); };
+}
+
+/* ---------------- Spielphasen ---------------- */
+
+function kopf(){
+  const pct = (S.i / FAELLE.length) * 100;
+  const fuehrend = S.spieler.reduce((a,b)=> b.muenzen > a.muenzen ? b : a, S.spieler[0]);
+  return `
+    <div class="runde">
+      <div><b>Fall ${S.i+1}</b> von ${FAELLE.length}</div>
+      <div>vorn: <b>${esc(fuehrend.name)}</b> <span style="color:var(--gelb)">${fuehrend.muenzen}</span></div>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>`;
+}
+
+function phaseFall(){
+  const f = FAELLE[S.i];
+  el.innerHTML = kopf() + `
+    <div class="card">
+      <div class="tag">Der Fall – alle lesen mit</div>
+      <p class="fall">${esc(f.t)}</p>
+    </div>
+    <div class="card">
+      <h2>Reihenfolge</h2>
+      <table>
+        ${S.spieler.map((s,i)=>`<tr><td>${i+1}. ${esc(s.name)}</td><td class="r" style="color:var(--gelb)">${s.muenzen}</td></tr>`).join("")}
+      </table>
+    </div>
+    <button class="btn" id="los">Einsätze abgeben – ${esc(S.spieler[0].name)} beginnt</button>
+    <button class="btn ghost" id="abbruch">Spiel abbrechen</button>`;
+
+  document.getElementById("los").onclick = () => {
+    S.phase = "uebergabe"; S.dran = 0; speichern(); render();
+  };
+  document.getElementById("abbruch").onclick = abbruch;
+}
+
+function phaseUebergabe(){
+  const sp = S.spieler[S.dran];
+  el.innerHTML = kopf() + `
+    <div class="card uebergabe">
+      <div class="dim">Gerät weitergeben an</div>
+      <div class="wer">${esc(sp.name)}</div>
+      <div class="muenzen">${sp.muenzen} Münzen</div>
+      <p class="dim" style="margin-top:14px">Die anderen schauen bitte weg – es wird verdeckt gesetzt.</p>
+    </div>
+    <button class="btn pink" id="ok">Ich bin ${esc(sp.name)}</button>
+    <div class="foot">Spieler ${S.dran+1} von ${S.spieler.length}</div>`;
+  document.getElementById("ok").onclick = () => {
+    S.phase = "setzen"; S.einsatz = null; S.tipp = null; speichern(); render();
+  };
+}
+
+function phaseSetzen(){
+  const f = FAELLE[S.i];
+  const sp = S.spieler[S.dran];
+  const max = sp.muenzen;
+  const pleite = max === 0;
+
+  if(pleite && S.einsatz !== 0) S.einsatz = 0;   // ohne Münzen wird automatisch null gesetzt
+
+  const chips = EINSAETZE.map(v =>
+    `<button class="chip${S.einsatz===v?" sel":""}" data-v="${v}" ${v>max?"disabled":""}>${v}</button>`).join("");
+  const allIn = (max > 0 && max < EINSAETZE[0])
+    ? `<div style="height:8px"></div><button class="chip${S.einsatz===max?" sel":""}" data-v="${max}" style="width:100%">Alles setzen (${max})</button>` : "";
+
+  const einsatzBlock = pleite ? `
+    <div class="card">
+      <label>1. Einsatz</label>
+      <div class="hinweis">Du hast keine Münzen mehr – du spielst diese Runde ohne Einsatz.
+      Liegst du richtig, bekommst du <b>${NULLRUNDE} Münzen</b>. Liegst du falsch, bleibst du bei 0 und bist in der nächsten Runde wieder dabei.</div>
+    </div>` : `
+    <div class="card">
+      <label>1. Einsatz</label>
+      <div class="einsaetze">${chips}</div>
+      ${allIn}
+    </div>`;
+
+  const bereit = S.einsatz !== null && S.tipp !== null;
+
+  el.innerHTML = `
+    <div class="runde">
+      <div><b>${esc(sp.name)}</b> ist dran</div>
+      <div style="color:var(--gelb);font-weight:700">${sp.muenzen} Münzen</div>
+    </div>
+    <div class="card">
+      <div class="tag">Fall ${S.i+1}</div>
+      <p class="fallklein">${esc(f.t)}</p>
+    </div>
+    ${einsatzBlock}
+    <div class="card">
+      <label>2. Dein Tipp</label>
+      <div class="tipps">
+        ${["nichtig","anfechtbar","wirksam"].map(k=>`
+          <button class="tipp${S.tipp===k?" sel":""}" data-k="${k}">
+            <span class="dot"></span>
+            <span><b>${LABEL[k]}</b><br><span class="dim" style="font-weight:400">${SUB[k]}</span></span>
+          </button>`).join("")}
+      </div>
+    </div>
+    <button class="btn" id="fertig" ${bereit?"":"disabled"}>
+      ${bereit ? "Tipp abgeben und weitergeben" : (pleite ? "Tipp wählen" : "Einsatz und Tipp wählen")}
+    </button>`;
+
+  el.querySelectorAll(".chip").forEach(b => b.onclick = () => { S.einsatz = +b.dataset.v; speichern(); render(); });
+  el.querySelectorAll(".tipp").forEach(b => b.onclick = () => { S.tipp = b.dataset.k; speichern(); render(); });
+  document.getElementById("fertig").onclick = () => {
+    if(S.einsatz === null || S.tipp === null) return;
+    S.wetten[S.dran] = { einsatz:S.einsatz, tipp:S.tipp };
+    S.dran++;
+    if(S.dran < S.spieler.length){ S.phase = "uebergabe"; }
+    else { auswerten(); S.phase = "aufloesung"; }
+    S.einsatz = null; S.tipp = null; speichern(); render();
+  };
+}
+
+function auswerten(){
+  const f = FAELLE[S.i];
+  S.spieler.forEach((sp,idx) => {
+    const w = S.wetten[idx];
+    if(!w) return;
+    const ok = w.tipp === f.loesung;
+    const null_runde = w.einsatz === 0;
+
+    if(null_runde){
+      // Ohne Münzen gespielt: richtig bringt NULLRUNDE Münzen, falsch bleibt bei 0.
+      if(ok) sp.muenzen += NULLRUNDE;
+    } else {
+      sp.muenzen = Math.max(0, sp.muenzen + (ok ? w.einsatz : -w.einsatz));
+    }
+
+    if(ok) sp.treffer++;
+    sp.log.push({ nr:S.i+1, tipp:w.tipp, einsatz:w.einsatz, ok:ok, nullrunde:null_runde });
+
+    // Starthilfe genau einmal im Spiel, danach greift die Nullrunde
+    sp.starthilfe = false;
+    if(sp.muenzen === 0 && !sp.bonus && S.i < FAELLE.length - 1){
+      sp.muenzen = STARTHILFE; sp.bonus = true; sp.starthilfe = true;
+    }
+  });
+}
+
+function phaseAufloesung(){
+  const f = FAELLE[S.i];
+  const rahmen = { nichtig:"rahmenRot", anfechtbar:"rahmenGelb", wirksam:"rahmenGruen" }[f.loesung];
+  const boni = S.spieler.filter(s => s.starthilfe);
+  const nullen = S.spieler.filter(s => { const e = s.log[s.log.length-1]; return e && e.nullrunde && !e.ok; });
+
+  const zeilen = S.spieler.map((sp,idx) => {
+    const e = sp.log[sp.log.length-1];
+    let delta;
+    if(e.nullrunde) delta = e.ok ? `<span class="ja">+${NULLRUNDE}</span>` : `<span class="dim">0</span>`;
+    else delta = `<span class="${e.ok?"ja":"nein"}">${e.ok?"+":"−"}${e.einsatz}</span>`;
+    return `<tr>
+      <td>${esc(sp.name)}<span class="tip">getippt: ${LABEL[e.tipp]}${e.nullrunde?" · ohne Einsatz":""}</span></td>
+      <td class="r">${delta}</td>
+      <td class="r" style="color:var(--gelb)">${sp.muenzen}</td>
+    </tr>`;
+  }).join("");
+
+  el.innerHTML = kopf() + `
+    <div class="aufl">
+      <div class="tag">Auflösung</div>
+      <div class="tipp ${rahmen}" style="cursor:default;margin-bottom:4px">
+        <span class="dot"></span>
+        <span><b>${LABEL[f.loesung]}</b> – ${esc(f.art)}</span>
+      </div>
+      <p class="loesung">${esc(f.warum)}</p>
+      <p class="para">${esc(f.para)}</p>
+    </div>
+    <div class="card">
+      <h2>Münzen dieser Runde</h2>
+      <table>
+        <tr><th>Spieler</th><th class="r">Runde</th><th class="r">Stand</th></tr>
+        ${zeilen}
+      </table>
+    </div>
+    ${boni.length ? `<div class="hinweis">${boni.map(b=>esc(b.name)).join(", ")} ${boni.length>1?"waren":"war"} pleite und ${boni.length>1?"bekommen":"bekommt"} einmalig ${STARTHILFE} Münzen Starthilfe.</div>` : ``}
+    ${nullen.length ? `<div class="hinweis">${nullen.map(b=>esc(b.name)).join(", ")} ${nullen.length>1?"bleiben":"bleibt"} bei 0 Münzen – aber weiter im Spiel: Die nächste richtige Antwort bringt ${NULLRUNDE} Münzen.</div>` : ``}
+    <button class="btn" id="next">${S.i < FAELLE.length-1 ? "Nächster Fall" : "Endstand ansehen"}</button>`;
+
+  document.getElementById("next").onclick = () => {
+    S.i++; S.phase = "fall"; S.dran = 0; S.wetten = {}; speichern(); render();
+  };
+}
+
+function ende(){
+  const rang = S.spieler.slice().sort((a,b)=> b.muenzen - a.muenzen || b.treffer - a.treffer);
+  const sieger = rang[0];
+
+  // Welche Kategorie lief klassenweit schlecht?
+  const g = { nichtig:[0,0], anfechtbar:[0,0], wirksam:[0,0] };
+  S.spieler.forEach(sp => sp.log.forEach(e => {
+    const rich = FAELLE[e.nr-1].loesung;
+    g[rich][1]++; if(e.ok) g[rich][0]++;
+  }));
+  const schwach = Object.entries(g).filter(([,v]) => v[1]>0 && v[0]/v[1] < 0.7).map(([k]) => LABEL[k]);
+
+  el.innerHTML = `
+    <div class="card mitte">
+      <div class="dim">Sieger</div>
+      <div class="gross">${esc(sieger.name)}</div>
+      <div class="dim">${sieger.muenzen} Münzen · ${sieger.treffer} von ${FAELLE.length} richtig</div>
+    </div>
+    <div class="card">
+      <h2>Endstand</h2>
+      <table>
+        <tr><th>#</th><th>Spieler</th><th class="r">Richtig</th><th class="r">Münzen</th></tr>
+        ${rang.map((sp,i)=>`
+          <tr>
+            <td>${i===0?`<span class="krone">1</span>`:i+1}</td>
+            <td>${esc(sp.name)}</td>
+            <td class="r">${sp.treffer}/${FAELLE.length}</td>
+            <td class="r" style="color:var(--gelb)">${sp.muenzen}</td>
+          </tr>`).join("")}
+      </table>
+    </div>
+    <div class="card">
+      <h2>Für die Nachbesprechung</h2>
+      ${schwach.length
+        ? `<div class="hinweis">Die ganze Gruppe war unsicher bei: <b>${schwach.join(" und ")}</b>. Diese Fälle vor der Arbeit noch einmal durchgehen.</div>`
+        : `<div class="hinweis">Alle drei Kategorien saßen überwiegend. Gute Grundlage für die Arbeit.</div>`}
+      <div style="height:10px"></div>
+      <p class="dim">Lohnende Frage an die Gruppe: Bei welchem Fall habt ihr nur 10 Münzen gesetzt – und warum? Dort sitzt die Unsicherheit, die in der Klassenarbeit Punkte kostet.</p>
+    </div>
+    <button class="btn" id="again">Neue Runde, gleiche Spieler</button>
+    <button class="btn ghost" id="reset">Spiel beenden und löschen</button>
+    <div class="foot">MFA LF 2 · Nichtigkeit und Anfechtbarkeit<br>Mit KI erstellt, von der Lehrkraft geprüft</div>`;
+
+  document.getElementById("again").onclick = () => {
+    S = neuesSpiel(S.spieler.map(s=>s.name)); speichern(); render();
+  };
+  document.getElementById("reset").onclick = () => { loeschen(); S = null; setupNamen = []; render(); };
+}
+
+function abbruch(){
+  if(confirm("Spiel wirklich abbrechen? Der Spielstand geht verloren.")){
+    loeschen(); S = null; setupNamen = []; render();
+  }
+}
+
+function render(){
+  window.scrollTo(0,0);
+  if(!S){ setup(); return; }
+  if(S.i >= FAELLE.length){ ende(); return; }
+  if(S.phase === "uebergabe"){ phaseUebergabe(); return; }
+  if(S.phase === "setzen"){ phaseSetzen(); return; }
+  if(S.phase === "aufloesung"){ phaseAufloesung(); return; }
+  phaseFall();
+}
+
+render();
+</script>
+</body>
+</html>
